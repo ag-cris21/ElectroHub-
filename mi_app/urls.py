@@ -8,4 +8,6 @@ urlpatterns = [
 
     path("", views.inicio, name="inicio"),
     
+    path("buscar/", views.buscarProducto, name="buscarProducto"),
+    
 ]

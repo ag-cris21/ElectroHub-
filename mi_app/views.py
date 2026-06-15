@@ -10,3 +10,7 @@ def about(request):
  
 def inicio(request):
     return render(request, "pages/inicio.html")
+
+
+def buscarProducto(request):
+    return render(request, "pages/busqueda.html")
