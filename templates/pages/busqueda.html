@@ -1,15 +1,63 @@
 {% extends 'index.html' %}
 {% load static %}
 
-{% block titulo %}ElectrónicaHub{% endblock %}
+{% block titulo %}Búsqueda Integrada - ElectroHub{% endblock %}
 
 {% block contenido %}
 
+<div class="mb-4">
+    <form action="{% url 'buscarProducto' %}" method="GET">
+        <div class="input-group input-group-lg">
+            <input type="text" class="form-control" name="q" value="{{ query }}"
+                   placeholder="Buscar componentes en las 3 tiendas..." autofocus>
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search"></i> Buscar
+            </button>
+        </div>
+    </form>
+</div>
 
-<h1>busqueda</h1>
+{% if query %}
+<div class="row">
+    <div class="col-md-4">
+        <h4 class="text-primary border-bottom pb-2"><i class="bi bi-cpu"></i> ArduNel</h4>
+        <div class="list-group">
+            {% for p in ardunel %}
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark">
+                    <i class="bi bi-box-arrow-up-right text-muted small me-2"></i>{{ p.nombre }}
+                </a>
+            {% empty %}
+                <p class="text-muted small p-2">No se encontraron resultados.</p>
+            {% endfor %}
+        </div>
+    </div>
 
+    <div class="col-md-4">
+        <h4 class="text-success border-bottom pb-2"><i class="bi bi-lightning"></i> EPY</h4>
+        <div class="list-group">
+            {% for p in epy %}
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark">
+                    <i class="bi bi-box-arrow-up-right text-muted small me-2"></i>{{ p.nombre }}
+                </a>
+            {% empty %}
+                <p class="text-muted small p-2">No se encontraron resultados.</p>
+            {% endfor %}
+        </div>
+    </div>
 
-
-
+    <div class="col-md-4">
+        <h4 class="text-warning border-bottom pb-2"><i class="bi bi-tools"></i> Sawers</h4>
+        <div class="list-group">
+            {% for p in sawers %}
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark">
+                    <i class="bi bi-box-arrow-up-right text-muted small me-2"></i>{{ p.nombre }}
+                </a>
+            {% empty %}
+                <p class="text-muted small p-2">No se encontraron resultados.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
 
 {% endblock %}

@@ -4,60 +4,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <title>{% block titulo %}ElectroHub{% endblock %}</title>
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/mixins/_grid.scss" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <title>{% block titulo %}ElectroHub{% endblock %}</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
-    <nav class="navbar bg-dark">
-        <div class="container ">
-
+    <nav class="navbar bg-dark sticky-top">
+        <div class="container">
             <a href="{% url 'inicio' %}" class="navbar-brand fw-bold text-white">
                 <i class="bi bi-cpu"></i>
                 ElectroHub
             </a>
-            <div class="nav-item dropdown">
-
-                    <a class="nav-link dropdown-toggle text-white"
-                       role="button"
-                       data-bs-toggle="dropdown">
-                        carrito
-                    </a>
-
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href=""></a></li> 
-                    </ul>
-                </div>
         </div>
     </nav>
- 
 
-    <!-- CONTENIDO -->
     <main class="container my-4">
-
         {% block contenido %}
-
         {% endblock %}
-
     </main>
 
-    <footer class="footer mt-auto bg-dark text-white ">
+    <footer class="footer mt-auto bg-dark text-white py-4">
         <div class="container text-center">
             <div class="row">
                 <div class="col-md-6">
-                    <h5>tiendas de refencia</h5>
-                    <ul>
-                        <li>Ardunel</li>
-                        <li>Shawer</li>
-                        <li>Epy electronica</li>
+                    <h5>Tiendas de referencia</h5>
+                    <ul class="list-unstyled">
+                        <li>ArduNel</li>
+                        <li>Sawers</li>
+                        <li>EPY Electrónica</li>
                     </ul>
                 </div>
                 <div class="col-md-6">
-                    <h5>ElectrónicaHub - Centralizador de Componentes Electrónicos</h5>
+                    <h5>ElectroHub - Centralizador de Componentes Electrónicos</h5>
                 </div>
             </div>
         </div>

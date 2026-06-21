@@ -1,16 +1,22 @@
 from django.shortcuts import render
+from .scraper import buscar_en_todas
 
 
-def hello(request):
-    return render(request, 'index.html')
-
-
-def about(request):
-    return render(request, 'index.html')
- 
 def inicio(request):
     return render(request, "pages/inicio.html")
 
 
 def buscarProducto(request):
-    return render(request, "pages/busqueda.html")
+    query = request.GET.get('q', '').strip()
+
+    resultados = {'ardunel': [], 'epy': [], 'sawers': []}
+    if query:
+        resultados = buscar_en_todas(query)
+
+    context = {
+        'query': query,
+        'ardunel': resultados['ardunel'],
+        'epy': resultados['epy'],
+        'sawers': resultados['sawers'],
+    }
+    return render(request, 'pages/busqueda.html', context)
