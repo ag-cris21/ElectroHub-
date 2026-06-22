@@ -1,3 +1,4 @@
+import re
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import quote_plus
@@ -10,7 +11,23 @@ MAX_PAGES = 5
 
 
 def _contiene_termino(nombre, termino):
-    return termino.lower().strip() in nombre.lower()
+    nombre = nombre.lower().strip()
+    termino = termino.lower().strip()
+    tokens = termino.split()
+    if len(tokens) == 1:
+        return termino in nombre
+    for token in tokens:
+        if token not in nombre:
+            return False
+    return True
+
+
+def _parsear_precio_bs(texto):
+    texto = texto.replace('.', '').replace(',', '.').strip()
+    m = re.search(r'(\d+\.?\d*)', texto)
+    if m:
+        return float(m.group(1))
+    return 0.0
 
 
 def _buscar_ardunel(termino, max_pages=MAX_PAGES):
@@ -27,13 +44,21 @@ def _buscar_ardunel(termino, max_pages=MAX_PAGES):
             if not articles:
                 break
             for article in articles:
-                link = article.select_one('h3.product-title a')
+                link = article.select_one('h3.product-title a') or article.select_one('h3 a')
                 if link:
                     nombre = link.get_text(strip=True)
                     if _contiene_termino(nombre, termino):
+                        img_tag = article.select_one('img')
+                        imagen = img_tag.get('data-src') or img_tag.get('src') or '' if img_tag else ''
+                        precio_el = article.select_one('span.price')
+                        precio_texto = precio_el.get_text(strip=True) if precio_el else ''
+                        precio_num = _parsear_precio_bs(precio_texto)
                         resultados.append({
                             'nombre': nombre,
-                            'url': link.get('href', '')
+                            'url': link.get('href', ''),
+                            'imagen': imagen,
+                            'precio': precio_texto,
+                            'precio_num': precio_num,
                         })
         except Exception:
             break
@@ -61,9 +86,12 @@ def _buscar_epy(termino, max_pages=MAX_PAGES):
                 if link:
                     nombre = link.get_text(strip=True)
                     if _contiene_termino(nombre, termino):
+                        img_tag = prod.select_one('img')
+                        imagen = img_tag.get('data-src') or img_tag.get('src') or '' if img_tag else ''
                         resultados.append({
                             'nombre': nombre,
-                            'url': link.get('href', '')
+                            'url': link.get('href', ''),
+                            'imagen': imagen,
                         })
         except Exception:
             break
@@ -88,9 +116,12 @@ def _buscar_sawers(termino, max_pages=MAX_PAGES):
                 if link:
                     nombre = link.get_text(strip=True)
                     if _contiene_termino(nombre, termino):
+                        img_tag = div.select_one('img')
+                        imagen = img_tag.get('data-src') or img_tag.get('src') or '' if img_tag else ''
                         resultados.append({
                             'nombre': nombre,
-                            'url': link.get('href', '')
+                            'url': link.get('href', ''),
+                            'imagen': imagen,
                         })
         except Exception:
             break

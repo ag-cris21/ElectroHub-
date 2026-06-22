@@ -4,6 +4,26 @@
 {% block titulo %}Búsqueda Integrada - ElectroHub{% endblock %}
 
 {% block contenido %}
+<style>
+.product-img {
+    width: 48px; height: 48px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #eee;
+    flex-shrink: 0;
+}
+.product-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.precio-badge {
+    font-weight: 600;
+    color: #198754;
+    white-space: nowrap;
+}
+</style>
 
 <div class="mb-4">
     <form action="{% url 'buscarProducto' %}" method="GET">
@@ -21,10 +41,17 @@
 <div class="row">
     <div class="col-md-4">
         <h4 class="text-primary border-bottom pb-2"><i class="bi bi-cpu"></i> ArduNel</h4>
-        <div class="list-group">
+        <div class="list-group" id="col-ardunel">
             {% for p in ardunel %}
-                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark">
-                    <i class="bi bi-box-arrow-up-right text-muted small me-2"></i>{{ p.nombre }}
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link" data-precio-num="{{ p.precio_num|default:'0' }}">
+                    {% if p.imagen %}
+                        <img src="{{ p.imagen }}" class="product-img" loading="lazy" onerror="this.style.display='none'">
+                    {% endif %}
+                    <span>{{ p.nombre }}</span>
+                    {% if p.precio %}
+                        <span class="precio-badge">Bs. {{ p.precio }}</span>
+                    {% endif %}
+                    <i class="bi bi-box-arrow-up-right text-muted small ms-auto"></i>
                 </a>
             {% empty %}
                 <p class="text-muted small p-2">No se encontraron resultados.</p>
@@ -36,8 +63,12 @@
         <h4 class="text-success border-bottom pb-2"><i class="bi bi-lightning"></i> EPY</h4>
         <div class="list-group">
             {% for p in epy %}
-                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark">
-                    <i class="bi bi-box-arrow-up-right text-muted small me-2"></i>{{ p.nombre }}
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link">
+                    {% if p.imagen %}
+                        <img src="{{ p.imagen }}" class="product-img" loading="lazy" onerror="this.style.display='none'">
+                    {% endif %}
+                    <span>{{ p.nombre }}</span>
+                    <i class="bi bi-box-arrow-up-right text-muted small ms-auto"></i>
                 </a>
             {% empty %}
                 <p class="text-muted small p-2">No se encontraron resultados.</p>
@@ -49,8 +80,12 @@
         <h4 class="text-warning border-bottom pb-2"><i class="bi bi-tools"></i> Sawers</h4>
         <div class="list-group">
             {% for p in sawers %}
-                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark">
-                    <i class="bi bi-box-arrow-up-right text-muted small me-2"></i>{{ p.nombre }}
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link">
+                    {% if p.imagen %}
+                        <img src="{{ p.imagen }}" class="product-img" loading="lazy" onerror="this.style.display='none'">
+                    {% endif %}
+                    <span>{{ p.nombre }}</span>
+                    <i class="bi bi-box-arrow-up-right text-muted small ms-auto"></i>
                 </a>
             {% empty %}
                 <p class="text-muted small p-2">No se encontraron resultados.</p>
