@@ -63,11 +63,14 @@
         <h4 class="text-success border-bottom pb-2"><i class="bi bi-lightning"></i> EPY</h4>
         <div class="list-group">
             {% for p in epy %}
-                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link">
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link" data-precio-num="{{ p.precio_num|default:'0' }}">
                     {% if p.imagen %}
                         <img src="{{ p.imagen }}" class="product-img" loading="lazy" onerror="this.style.display='none'">
                     {% endif %}
                     <span>{{ p.nombre }}</span>
+                    {% if p.precio %}
+                        <span class="precio-badge">Bs. {{ p.precio }}</span>
+                    {% endif %}
                     <i class="bi bi-box-arrow-up-right text-muted small ms-auto"></i>
                 </a>
             {% empty %}
@@ -80,11 +83,14 @@
         <h4 class="text-warning border-bottom pb-2"><i class="bi bi-tools"></i> Sawers</h4>
         <div class="list-group">
             {% for p in sawers %}
-                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link">
+                <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link" data-precio-num="{{ p.precio_num|default:'0' }}">
                     {% if p.imagen %}
                         <img src="{{ p.imagen }}" class="product-img" loading="lazy" onerror="this.style.display='none'">
                     {% endif %}
                     <span>{{ p.nombre }}</span>
+                    {% if p.precio %}
+                        <span class="precio-badge">Bs. {{ p.precio }}</span>
+                    {% endif %}
                     <i class="bi bi-box-arrow-up-right text-muted small ms-auto"></i>
                 </a>
             {% empty %}

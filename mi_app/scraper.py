@@ -1,3 +1,4 @@
+import os
 import re
 import requests
 from bs4 import BeautifulSoup
@@ -5,132 +6,236 @@ from urllib.parse import quote_plus
 
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Accept-Language': 'es-BO,es;q=0.9',
 }
 TIMEOUT = 15
-MAX_PAGES = 5
+
+
+def _precio_a_numero(precio):
+    if not precio or precio == 'Ver tienda':
+        return None
+    s = precio.replace('Bs.', '').replace('Bs', '').replace(',', '.').strip()
+    try:
+        return float(s) if s else None
+    except ValueError:
+        return None
 
 
 def _contiene_termino(nombre, termino):
-    nombre = nombre.lower().strip()
-    termino = termino.lower().strip()
-    tokens = termino.split()
-    if len(tokens) == 1:
-        return termino in nombre
-    for token in tokens:
-        if token not in nombre:
-            return False
-    return True
+    return termino.lower().strip() in nombre.lower()
 
 
-def _parsear_precio_bs(texto):
-    texto = texto.replace('.', '').replace(',', '.').strip()
-    m = re.search(r'(\d+\.?\d*)', texto)
-    if m:
-        return float(m.group(1))
-    return 0.0
+# ── ArduNel ──────────────────────────────────────────────────────────────────
 
-
-def _buscar_ardunel(termino, max_pages=MAX_PAGES):
+def buscar_ardunel(termino, max_pages=5):
     resultados = []
-    query_encoded = quote_plus(termino)
-    for page in range(1, max_pages + 1):
+    page = 1
+    while page <= max_pages:
+        url = (
+            f'https://ventas.ardunel.com.bo/busqueda'
+            f'?controller=search&s={quote_plus(termino)}&page={page}'
+        )
         try:
-            url = f'https://ventas.ardunel.com.bo/busqueda?controller=search&s={query_encoded}&page={page}'
-            r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-            if r.status_code != 200:
-                break
-            soup = BeautifulSoup(r.text, 'html.parser')
+            resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.text, 'html.parser')
             articles = soup.select('article.product-miniature')
             if not articles:
                 break
+            encontrados_en_pagina = 0
             for article in articles:
-                link = article.select_one('h3.product-title a') or article.select_one('h3 a')
-                if link:
-                    nombre = link.get_text(strip=True)
-                    if _contiene_termino(nombre, termino):
-                        img_tag = article.select_one('img')
-                        imagen = img_tag.get('data-src') or img_tag.get('src') or '' if img_tag else ''
-                        precio_el = article.select_one('span.price')
-                        precio_texto = precio_el.get_text(strip=True) if precio_el else ''
-                        precio_num = _parsear_precio_bs(precio_texto)
-                        resultados.append({
-                            'nombre': nombre,
-                            'url': link.get('href', ''),
-                            'imagen': imagen,
-                            'precio': precio_texto,
-                            'precio_num': precio_num,
-                        })
+                link = article.select_one('h3.product-title a')
+                if not link:
+                    link = article.select_one('h3 a')
+                if not link:
+                    continue
+                nombre = link.get_text(strip=True)
+                if not nombre:
+                    continue
+                if not _contiene_termino(nombre, termino):
+                    continue
+                prod_url = link.get('href', '')
+                img_tag = article.select_one('img')
+                imagen = ''
+                if img_tag:
+                    imagen = img_tag.get('data-src') or img_tag.get('src') or ''
+                precio_tag = (
+                    article.select_one('span.price')
+                    or article.select_one('.price')
+                )
+                precio_raw = precio_tag.get_text(strip=True) if precio_tag else 'Ver tienda'
+                precio = re.sub(r'\s+', ' ', precio_raw).strip()
+                resultados.append({
+                    'nombre': nombre,
+                    'url': prod_url,
+                    'precio': precio,
+                    'precio_num': _precio_a_numero(precio),
+                    'imagen': imagen,
+                })
+                encontrados_en_pagina += 1
+            if encontrados_en_pagina == 0 and len(articles) < 12:
+                break
+            page += 1
         except Exception:
             break
     return resultados
 
 
-def _buscar_epy(termino, max_pages=MAX_PAGES):
+# ── EPY Electrónica ──────────────────────────────────────────────────────────
+
+def _crear_sesion_epy():
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    return session
+
+
+def _login_epy(session):
+    username = 'c.a.alessandro2004@gmail.com'
+    password = '21prueba-consulta'
+    try:
+        r = session.get('https://epyelectronica.com/mi-cuenta/', timeout=TIMEOUT)
+        soup = BeautifulSoup(r.text, 'html.parser')
+        nonce = soup.select_one('input#woocommerce-login-nonce')
+        if not nonce:
+            return False
+        r2 = session.post('https://epyelectronica.com/mi-cuenta/', data={
+            'username': username,
+            'password': password,
+            'rememberme': 'forever',
+            'woocommerce-login-nonce': nonce.get('value', ''),
+            '_wp_http_referer': '/mi-cuenta/',
+            'login': 'Acceso',
+        }, timeout=TIMEOUT, allow_redirects=True)
+        soup2 = BeautifulSoup(r2.text, 'html.parser')
+        body = soup2.body
+        if body and 'user-logged-in' in body.get('class', []):
+            return True
+        ck = session.cookies.get_dict()
+        return any(k.startswith('wordpress_logged_in') for k in ck.keys())
+    except Exception:
+        return False
+
+
+def buscar_epy(termino, max_pages=5):
     resultados = []
-    query_encoded = quote_plus(termino)
-    for page in range(1, max_pages + 1):
+    session = _crear_sesion_epy()
+    logged_in = _login_epy(session)
+    page = 1
+    while page <= max_pages:
+        base = 'https://epyelectronica.com'
+        if page > 1:
+            url = f'{base}/page/{page}/?post_type=product&s={quote_plus(termino)}'
+        else:
+            url = f'{base}/?post_type=product&s={quote_plus(termino)}'
         try:
-            if page == 1:
-                url = f'https://epyelectronica.com/?post_type=product&s={query_encoded}'
-            else:
-                url = f'https://epyelectronica.com/page/{page}/?post_type=product&s={query_encoded}'
-            r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-            if r.status_code != 200:
+            resp = session.get(url, timeout=TIMEOUT)
+            if resp.status_code != 200:
+                if page == 1:
+                    break
+                return resultados
+            soup = BeautifulSoup(resp.text, 'html.parser')
+            if 'Database Error' in soup.title.string if soup.title else '':
                 break
-            soup = BeautifulSoup(r.text, 'html.parser')
-            prods = soup.select('div.product-small')
-            if not prods:
+            products = soup.select('div.product-small')
+            if not products:
                 break
-            for prod in prods:
-                link = prod.select_one('.name a')
-                if link:
-                    nombre = link.get_text(strip=True)
-                    if _contiene_termino(nombre, termino):
-                        img_tag = prod.select_one('img')
-                        imagen = img_tag.get('data-src') or img_tag.get('src') or '' if img_tag else ''
-                        resultados.append({
-                            'nombre': nombre,
-                            'url': link.get('href', ''),
-                            'imagen': imagen,
-                        })
+            for prod in products:
+                link = prod.select_one('.name a, .woocommerce-loop-product__title a')
+                if not link:
+                    continue
+                nombre = link.get_text(strip=True)
+                if not _contiene_termino(nombre, termino):
+                    continue
+                prod_url = link.get('href', '')
+                img_tag = prod.select_one('img')
+                imagen = ''
+                if img_tag:
+                    imagen = img_tag.get('data-src') or img_tag.get('src') or ''
+                precio = 'Ver tienda'
+                if logged_in:
+                    precio_tag = (
+                        prod.select_one('.price-wrapper .price')
+                        or prod.select_one('.price')
+                    )
+                    if precio_tag:
+                        raw = precio_tag.get_text(strip=True)
+                        if raw:
+                            raw = raw.replace('\xa0', ' ')
+                            precio = re.sub(r'\s+', ' ', raw).strip()
+                resultados.append({
+                    'nombre': nombre,
+                    'url': prod_url,
+                    'precio': precio,
+                    'precio_num': _precio_a_numero(precio),
+                    'imagen': imagen,
+                })
+            page += 1
         except Exception:
             break
     return resultados
 
 
-def _buscar_sawers(termino, max_pages=MAX_PAGES):
+# ── Sawers ───────────────────────────────────────────────────────────────────
+
+def _login_sawers(session):
+    try:
+        resp = session.post('https://tienda.sawers.com.bo/login',
+            data={'email': 'proyecto@gmail.com', 'password': 'proyecto1'},
+            timeout=TIMEOUT, allow_redirects=True)
+        return 'mi-cuenta' in resp.url or 'account' in resp.url
+    except Exception:
+        return False
+
+
+def buscar_sawers(termino, max_pages=5):
     resultados = []
-    query_encoded = quote_plus(termino)
-    for page in range(1, max_pages + 1):
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    if not _login_sawers(session):
+        return resultados
+    page = 1
+    while page <= max_pages:
+        url = f'https://tienda.sawers.com.bo/buscar?search={quote_plus(termino)}&page={page}'
         try:
-            url = f'https://tienda.sawers.com.bo/buscar?search={query_encoded}&page={page}'
-            r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-            if r.status_code != 200:
-                break
-            soup = BeautifulSoup(r.text, 'html.parser')
+            resp = session.get(url, headers=HEADERS, timeout=TIMEOUT)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.text, 'html.parser')
             divs = soup.select('div.product-layout')
             if not divs:
                 break
             for div in divs:
                 link = div.select_one('.caption .name a')
-                if link:
-                    nombre = link.get_text(strip=True)
-                    if _contiene_termino(nombre, termino):
-                        img_tag = div.select_one('img')
-                        imagen = img_tag.get('data-src') or img_tag.get('src') or '' if img_tag else ''
-                        resultados.append({
-                            'nombre': nombre,
-                            'url': link.get('href', ''),
-                            'imagen': imagen,
-                        })
+                if not link:
+                    continue
+                nombre = link.get_text(strip=True)
+                if not _contiene_termino(nombre, termino):
+                    continue
+                prod_url = link.get('href', '')
+                img_tag = div.select_one('img')
+                imagen = ''
+                if img_tag:
+                    imagen = img_tag.get('data-src') or img_tag.get('src') or ''
+                precio_tag = div.select_one('.price') or div.select_one('.price-new')
+                precio_raw = precio_tag.get_text(strip=True) if precio_tag else 'Ver tienda'
+                precio = re.sub(r'\s+', ' ', precio_raw).strip()
+                resultados.append({
+                    'nombre': nombre,
+                    'url': prod_url,
+                    'precio': precio,
+                    'precio_num': _precio_a_numero(precio),
+                    'imagen': imagen,
+                })
+            page += 1
         except Exception:
             break
     return resultados
 
 
+# ── Unificada ────────────────────────────────────────────────────────────────
+
 def buscar_en_todas(termino):
     return {
-        'ardunel': _buscar_ardunel(termino),
-        'epy': _buscar_epy(termino),
-        'sawers': _buscar_sawers(termino),
+        'ardunel': buscar_ardunel(termino),
+        'epy': buscar_epy(termino),
+        'sawers': buscar_sawers(termino),
     }
