@@ -38,6 +38,11 @@
 </div>
 
 {% if query %}
+<div class="mb-3">
+    <button class="btn btn-sm btn-outline-secondary" id="btn-ordenar" onclick="toggleOrden()">
+        <i class="bi bi-arrow-up-short"></i> Menor Mayor
+    </button>
+</div>
 <div class="row">
     <div class="col-md-4">
         <h4 class="text-primary border-bottom pb-2"><i class="bi bi-cpu"></i> ArduNel ({{ ardunel|length }})</h4>
@@ -61,7 +66,7 @@
 
     <div class="col-md-4">
         <h4 class="text-success border-bottom pb-2"><i class="bi bi-lightning"></i> EPY ({{ epy|length }})</h4>
-        <div class="list-group">
+        <div class="list-group" id="col-epy">
             {% for p in epy %}
                 <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link" data-precio-num="{{ p.precio_num|default:'0' }}">
                     {% if p.imagen %}
@@ -81,7 +86,7 @@
 
     <div class="col-md-4">
         <h4 class="text-warning border-bottom pb-2"><i class="bi bi-tools"></i> Sawers ({{ sawers|length }})</h4>
-        <div class="list-group">
+        <div class="list-group" id="col-sawers">
             {% for p in sawers %}
                 <a href="{{ p.url }}" target="_blank" class="list-group-item list-group-item-action text-dark product-link" data-precio-num="{{ p.precio_num|default:'0' }}">
                     {% if p.imagen %}
@@ -101,4 +106,28 @@
 </div>
 {% endif %}
 
+<script>
+var ordenAsc = true;
+
+function toggleOrden() {
+    ordenAsc = !ordenAsc;
+    var btn = document.getElementById('btn-ordenar');
+    if (ordenAsc) {
+        btn.innerHTML = '<i class="bi bi-arrow-up-short"></i> Menor Mayor';
+    } else {
+        btn.innerHTML = '<i class="bi bi-arrow-down-short"></i> Mayor Menor';
+    }
+    ['col-ardunel', 'col-epy', 'col-sawers'].forEach(function(id) {
+        var c = document.getElementById(id);
+        if (!c) return;
+        var items = Array.from(c.querySelectorAll('a[data-precio-num]'));
+        items.sort(function(a, b) {
+            var pa = parseFloat(a.getAttribute('data-precio-num')) || 0;
+            var pb = parseFloat(b.getAttribute('data-precio-num')) || 0;
+            return ordenAsc ? pa - pb : pb - pa;
+        });
+        items.forEach(function(item) { c.appendChild(item); });
+    });
+}
+</script>
 {% endblock %}
