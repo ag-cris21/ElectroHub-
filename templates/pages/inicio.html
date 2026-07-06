@@ -1,72 +1,66 @@
 {% extends 'index.html' %}
 {% load static %}
 
-{% block titulo %}ElectrónicaHub{% endblock %}
+{% block titulo %}ElectroHub - Centralizador de Componentes Electrónicos{% endblock %}
 
 {% block contenido %}
 
-
-
-<div class="row bg-dark text-white py-5">
-    <div class="col-md-12 text-center">
-        <h1>Bienvenido a ElectrónicaHub</h1>
-        <h3>Tu destino confiable para componentes electrónicos de calidad</h3>
-        <h3 >busca y encuentra todo lo que necesitas para tus proyectos electrónicos</h3>
-        <p>simplemente busca el producto que buscas y encuentra el mejor precio en nuestra plataforma y nosotros te redirigiremos a la tienda de referencia</p>
-    </div> 
+<div class="p-5 mb-4 bg-dark text-white rounded-3">
+    <div class="container-fluid py-4 text-center">
+        <h1 class="display-5 fw-bold">Bienvenido a ElectroHub</h1>
+        <p class="fs-5 mt-3">Tu centralizador de búsqueda de componentes electrónicos en las mejores tiendas de Bolivia</p>
+        <p class="lead">Busca cualquier componente y encuentra el mejor precio en ArduNel, EPY Electrónica y Sawers en un solo lugar</p>
+    </div>
 </div>
 
-
- <div class="row">
-    <div class="col-md-12">
-        <form action="{% url 'buscarProducto' %}" method="GET" class="mt-4">
-            <div class="row ">
-                <div class="col-md-12 ">
-                    <div class="input-group input-group-lg">
-                        <input type="text" class="form-control" name="q" placeholder="Buscar productos electrónicos..." autofocus>
-                        <button class="btn btn-primary" type="submit">
-                            <i class="bi bi-search"></i> Buscar ahora
-                        </button>
-                    </div>
-                </div>
+<div class="row mb-5">
+    <div class="col-12">
+        <form action="{% url 'buscarProducto' %}" method="GET">
+            <div class="input-group input-group-lg">
+                <input type="text" class="form-control form-control-lg" name="q" placeholder="Ej: led, arduino, esp32, sensor..." autofocus>
+                <button class="btn btn-primary px-4" type="submit">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
             </div>
         </form>
     </div>
- </div>
+</div>
 
-
-<section class="mb-5">
-    <h2 class="text-center mb-4"><i class="bi bi-shop"></i> Tiendas de referencia </h2>
+<section>
+    <h2 class="text-center mb-4"><i class="bi bi-shop"></i> Tiendas de referencia</h2>
     <div class="row g-4">
         <div class="col-md-4">
-            <div class="card h-100 border-primary">
-                <div class="card-body text-center">
-                    <i class="bi bi-cpu text-primary display-4"></i>
-                    <h5 class="card-title mt-3">ArduNel Electrónica</h5>
-                    <a href="https://cochabamba.ardunel.com.bo/" target="_blank" class="btn btn-primary">
-                        <i class="bi bi-box-arrow-up-right"></i> Visitar Tienda
+            <div class="card h-100 border-primary shadow-sm">
+                <div class="card-body text-center py-4">
+                    <div class="display-4 text-primary mb-3"><i class="bi bi-cpu"></i></div>
+                    <h5 class="card-title">ArduNel Electrónica</h5>
+                    <p class="card-text text-muted small">Componentes electrónicos, módulos, sensores y más</p>
+                    <a href="https://cochabamba.ardunel.com.bo/" target="_blank" class="btn btn-outline-primary">
+                        <i class="bi bi-box-arrow-up-right"></i> Visitar tienda
                     </a>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100 border-success">
-                <div class="card-body text-center">
-                    <i class="bi bi-lightning text-success display-4"></i>
-                    <h5 class="card-title mt-3">EPY Electrónica</h5>
-                    <a href="https://epyelectronica.com/" target="_blank" class="btn btn-success">
-                        <i class="bi bi-box-arrow-up-right"></i> Visitar Tienda
+            <div class="card h-100 border-success shadow-sm">
+                <div class="card-body text-center py-4">
+                    <div class="display-4 text-success mb-3"><i class="bi bi-lightning"></i></div>
+                    <h5 class="card-title">EPY Electrónica</h5>
+                    <p class="card-text text-muted small">Electrónica en general, herramientas y equipamiento</p>
+                    <a href="https://epyelectronica.com/" target="_blank" class="btn btn-outline-success">
+                        <i class="bi bi-box-arrow-up-right"></i> Visitar tienda
                     </a>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100 border-warning">
-                <div class="card-body text-center">
-                    <i class="bi bi-tools text-warning display-4"></i>
-                    <h5 class="card-title mt-3">Sawers Electrónica</h5>
-                    <a href="https://tienda.sawers.com.bo/" target="_blank" class="btn btn-warning">
-                        <i class="bi bi-box-arrow-up-right"></i> Visitar Tienda
+            <div class="card h-100 border-danger shadow-sm">
+                <div class="card-body text-center py-4">
+                    <div class="display-4 text-danger  mb-3"><i class="bi bi-tools"></i></div>
+                    <h5 class="card-title">Sawers Electrónica</h5>
+                    <p class="card-text text-danger small">Arduino, Robótica, sensores y proyectos DIY</p>
+                    <a href="https://tienda.sawers.com.bo/" target="_blank" class="btn btn-outline-danger">
+                        <i class="bi bi-box-arrow-up-right"></i> Visitar tienda
                     </a>
                 </div>
             </div>
